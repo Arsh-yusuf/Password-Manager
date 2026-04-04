@@ -54,28 +54,32 @@ const Manager = () => {
     }
 
     const savePassword = async () => {
-        if(form.site.length >3 && form.username.length >3 &&form.password.length >3){
+        if (form.site.length > 3 && form.username.length > 3 && form.password.length > 3) {
 
-            await fetch("https://localhost:3000/",{method:"DELETE",headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:form.id})})
-            setPasswordArray([...passwordArray, {...form, id: uuidv4()}])
-            await fetch("https://localhost:3000/",{method:"POST",headers:{"Content-Type":"application/json"}, body:JSON.stringify({...form,id:uuidv4()})})
-            // localStorage.setItem("passwords", JSON.stringify([...passwordArray, {...form, id: uuidv4()}]))
-            console.log([...passwordArray, form])
+            // If any such id exists in the db, delete it 
+            if (form.id) {
+                await fetch("http://localhost:3000/", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: form.id }) })
+            }
+
+            const newPassword = { ...form, id: form.id ? form.id : uuidv4() }
+            setPasswordArray([...passwordArray, newPassword])
+            await fetch("http://localhost:3000/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newPassword) })
+
             setform({ site: "", username: "", password: "" })
             toast('Password saved!', {
-            position: "top-right",
-            autoClose: 5000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "dark",
-        });
-    }
-    else{
-        toast('Error: Password not saved!');
-    }
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "dark",
+            });
+        }
+        else {
+            toast('Error: Password not saved!');
+        }
 
     }
 
@@ -85,7 +89,7 @@ const Manager = () => {
         if(c){
             setPasswordArray(passwordArray.filter(item=>item.id!==id))
             // localStorage.setItem("passwords", JSON.stringify(passwordArray.filter(item=>item.id!==id))) 
-            let res=await fetch("https://localhost:3000/",{method:"DELETE",headers:{"Content-Type":"application/json"}, body:JSON.stringify({id})})
+            let res=await fetch("http://localhost:3000/",{method:"DELETE",headers:{"Content-Type":"application/json"}, body:JSON.stringify({id})})
             toast('Password Deleted!', {
                 position: "top-right",
                 autoClose: 5000,
